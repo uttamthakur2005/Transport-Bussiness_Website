@@ -4,6 +4,15 @@ import { render, biz, title, description } from '../dist/ssr.js';
 const app = express();
 const PORT = process.env.PORT || 3000;
 const SITE = (process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  if (SITE.startsWith('https://')) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+  next();
+});
 
 let Quote = null;
 if (process.env.MONGODB_URI) {
